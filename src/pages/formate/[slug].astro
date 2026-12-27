@@ -82,7 +82,7 @@ const [haupt, ...unter] = d.titel.split(' – ');
         <div class="split__main">
           {d.status === 'angekuendigt' && !feed.ok
             ? <p class="lead">Termine folgen. Sobald sie feststehen, erscheinen sie hier und auf der Terminseite des Stücks.</p>
-            : <TerminListe feed={feed} quellen={quellenText([format])} />}
+            : <TerminListe feed={feed} quellen={quellenText([format])} formate={[format]} />}
           <div class="btns mt6">
             <Button variant="primary" size="lg" href={d.links.termine} iconEnd="arrow-up-right">Alle Termine und Tickets</Button>
           </div>

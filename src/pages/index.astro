@@ -46,12 +46,12 @@ const graph = [...baseGraph(meta), faqPage(meta, FAQ_START), ...(feed.ok ? theat
         <h2 id="h-termine" class="h2 mb5">Die nächsten Termine</h2>
         {laufend.length === 1
           ? <p class="body">Die nächsten Vorstellungen von „{laufend[0].data.titel}“. {p
-              ? <>Alle {p.termine_anzahl} Termine bis {p.letzter_termin_monat_jahr} mit Ticketlinks stehen auf <a href={laufend[0].data.links.termine}>{quellenText(laufend)}</a>.</>
+              ? <>Alle <span data-termin-anzahl>{p.termine_anzahl}</span> Termine bis <span data-termin-bis>{p.letzter_termin_monat_jahr}</span> mit Ticketlinks stehen auf <a href={laufend[0].data.links.termine}>{quellenText(laufend)}</a>.</>
               : <>Alle Termine mit Ticketlinks stehen auf <a href={laufend[0].data.links.termine}>{quellenText(laufend)}</a>.</>}</p>
           : <p class="body">Die nächsten Vorstellungen aller Stücke. Die vollständigen Terminlisten mit Ticketlinks stehen auf den Seiten der Stücke.</p>}
       </div>
       <div class="split__main">
-        <TerminListe feed={feed} quellen={quellenText(laufend)} mitTitel={laufend.length > 1} vorschau />
+        <TerminListe feed={feed} quellen={quellenText(laufend)} formate={laufend} mitTitel={laufend.length > 1} vorschau />
         <div class="btns mt6">
           {laufend.map((f, i) => <Button variant={i === 0 ? 'primary' : 'secondary'} size="lg" href={f.data.links.termine} iconEnd="arrow-up-right">{laufend.length === 1 ? 'Alle Termine' : `Termine ${f.data.name}`}</Button>)}
         </div>

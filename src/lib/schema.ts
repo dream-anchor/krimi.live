@@ -1,7 +1,7 @@
 import { BASE } from '../data/config';
 import type { PageMeta } from '../data/meta';
 import type { Faq } from '../data/faq';
-import type { Termin } from './feed';
+import { eventStatus, type Termin } from './termine';
 import type { Format } from './formate';
 
 // [PRÜFEN] sameAs-URLs exakt aus dem JSON-LD von paterbrown.com übernehmen
@@ -32,14 +32,13 @@ export const faqPage = (m: PageMeta, faq: Faq[]) => ({
 });
 
 const PERSON_NACH_NAME = new Map(Object.values(PERSONS).map(p => [p.name, p]));
-const EVENT_STATUS = (e: Termin) => 'https://schema.org/' + (e.abgesagt ? 'EventCancelled' : e.verschoben ? 'EventPostponed' : 'EventScheduled');
 
 /** TheaterEvent nur aus Feeddaten, nur für die sichtbaren Termine. Ensemble aus dem Datensatz des Stücks. */
 export function theaterEvents(events: Termin[], formate: Format[]) {
   const perf = new Map(formate.map(f => [f.id, f.data.ensemble.map(m => PERSON_NACH_NAME.get(m.name)).filter(Boolean)]));
   return events.map(e => {
     const ev: any = { '@type': 'TheaterEvent', name: e.format.titel, startDate: e.startDate,
-      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: EVENT_STATUS(e),
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: eventStatus(e),
       location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', addressLocality: e.city, addressCountry: e.country || undefined } },
       organizer: { '@id': BASE + '/#dream-anchor' },
       offers: { '@type': 'Offer', url: e.url } };

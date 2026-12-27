@@ -5,17 +5,44 @@ import Badge from './Badge.astro';
 import type { Feed } from '../lib/feed';
 import { standText } from '../lib/feed';
 import { FEED_VORSCHAU } from '../data/config';
+import { feedUrl } from '../lib/feed';
+import type { Format } from '../lib/formate';
 interface Props {
   feed: Feed;
+  formate: Format[];        // Stücke, deren Termine functions/_middleware.ts beim Aufruf nachlädt
   quellen: string;          // „paterbrown.com“ bzw. „paterbrown.com und …“
   anzahl?: number;
   mitTitel?: boolean;       // ab zwei Stücken: Stücktitel als Overline je Zeile
   vorschau?: boolean;
 }
-const { feed, quellen, anzahl = 3, mitTitel = false, vorschau = false } = Astro.props;
+const { feed, formate, quellen, anzahl = 3, mitTitel = false, vorschau = false } = Astro.props;
 const zeilen = feed.ok ? feed.events.slice(0, anzahl) : [];
+// Für die Middleware: Feeds der Stücke und je Termin-Art eine Zeilenvorlage. Beides entfernt sie vor der Auslieferung.
+const live = JSON.stringify({ anzahl, stuecke: formate.map(f => ({ id: f.id, data: { name: f.data.name, titel: f.data.titel, links: { termine: f.data.links.termine }, feed: { url: feedUrl(f) } } })) }).replace(/</g, '\\u003c');
+const VORLAGEN = [['web'], ['tel'], ['verschoben-web', true], ['verschoben-tel', true], ['abgesagt']] as [string, boolean?][];
 ---
+<!--termine-vorlagen-->
+<script type="application/json" data-termine set:html={live} />
+{VORLAGEN.map(([art, verschoben]) => (
+  <template data-zeile={art}><div class:list={['row', art === 'abgesagt' && 'row--ab']}>
+    <div class="when">{'{{wann}}'}</div>
+    <div class="where">
+      {mitTitel && <p class="overline overline--muted titel">{'{{titel}}'}</p>}
+      <div class="city">{'{{stadt}}'}</div>
+      <div class="venue">{'{{ort}}'}</div>
+    </div>
+    {art === 'abgesagt'
+      ? <Badge>Abgesagt</Badge>
+      : <div class="act">
+          {verschoben && <Badge tone="highlight">Verschoben</Badge>}
+          <Button variant="secondary" size="md" href="{{url}}" iconEnd={art.endsWith('tel') ? 'phone' : 'arrow-up-right'}>{art.endsWith('tel') ? 'Tickets per Telefon' : 'Tickets'}<span class="sr-only"> für {'{{stadt}}'}, {'{{datum}}'}</span></Button>
+        </div>}
+  </div></template>
+))}
+<template data-zeile="hinweis"><p class="hinweis">Die Termine sind gerade nicht erreichbar. Alle Vorstellungen mit Ticketlinks stehen auf {quellen}.</p></template>
+<!--/termine-vorlagen-->
 <div class="liste">
+<!--termine-->
   {zeilen.map(e => (
     <div class:list={['row', e.abgesagt && 'row--ab']}>
       <div class="when">{e.wd} {e.dt}{e.t && <><br />{e.t} Uhr</>}</div>
@@ -40,8 +67,9 @@ const zeilen = feed.ok ? feed.events.slice(0, anzahl) : [];
     </div>
   ))}
   {!feed.ok && <p class="hinweis">Der Terminfeed ist gerade nicht erreichbar. Alle Vorstellungen mit Ticketlinks stehen auf {quellen}.</p>}
+<!--/termine-->
 </div>
-{feed.ok && <p class="overline overline--muted stand">Stand der Termine: {standText(feed.stand)} · Quelle: {quellen}</p>}
+{feed.ok && <p class="overline overline--muted stand">Stand der Termine: <span data-termin-stand>{standText(feed.stand)}</span> · Quelle: {quellen}</p>}
 <style>
 .liste{border-top:1px solid var(--border-default)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:20px 0;border-bottom:1px solid var(--border-default)}

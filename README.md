@@ -27,7 +27,7 @@ npm run dev
 | `BREVO_API_KEY` | – (Secret) | Brevo-API-Schlüssel; ist er gesetzt, erscheint das Newsletter-Formular und `/api/newsletter` trägt per Double-Opt-in ein |
 | `BREVO_LIST_ID` / `BREVO_DOI_TEMPLATE_ID` | `11` / `8` | Brevo-Liste „krimi.live – Newsletter & Warteliste“ und DOI-Vorlage |
 
-Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`. Täglicher Rebuild über einen Deploy Hook (Cron), damit der Feed-Block aktuell bleibt.
+Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`. Ein täglicher Neubau ist nicht nötig: Die Termine lädt `functions/_middleware.ts` beim Seitenaufruf.
 
 `design/` enthält den Claude-Design-Export (Prototyp, Projektakte, Design System, Chat) als Referenz.
 
@@ -38,7 +38,7 @@ Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`. Täglicher
 4. Spielt es nicht mehr: `status: "abgespielt"` – die Formatseite bleibt online, ohne Termine.
 
 ## Termine
-Kein Termin steht im Code. `src/lib/feed.ts` lädt pro Stück den Feed einmal pro Build, filtert auf künftige Termine, sortiert und führt mehrere Stücke zusammen. Abgesagte Termine (`status`/`eventStatus` mit „Cancelled“) bleiben sichtbar markiert und gehen als `EventCancelled` ins Schema. Unter der Liste steht der Datenstand (`generated` aus dem Feed, sonst Abrufzeit). Ist der Feed nicht erreichbar, bricht der Build nicht ab: Der Block zeigt dann den Hinweis mit Link zu paterbrown.com/termine/, die Sätze mit Terminanzahl und Tourende entfallen, und es wird kein TheaterEvent erzeugt.
+Kein Termin steht im Code. Beim Build setzt `src/lib/feed.ts` den Stand der Feeds ein. Beim Seitenaufruf ersetzt `functions/_middleware.ts` Terminliste, Terminanzahl, Datenstand und TheaterEvent durch die aktuellen Feeddaten (10 Minuten zwischengespeichert; fällt ein Feed aus, gilt bis zu 7 Tage die letzte gute Antwort, vergangene Termine fallen trotzdem weg). Die Zeilen entstehen aus Vorlagen in `TerminListe.astro`, die Filterregeln stehen für beide Wege in `src/lib/termine.ts`. `src/lib/feed.ts` lädt pro Stück den Feed einmal pro Build, filtert auf künftige Termine, sortiert und führt mehrere Stücke zusammen. Abgesagte Termine (`status`/`eventStatus` mit „Cancelled“) bleiben sichtbar markiert und gehen als `EventCancelled` ins Schema. Unter der Liste steht der Datenstand (`generated` aus dem Feed, sonst Abrufzeit). Ist der Feed nicht erreichbar, bricht der Build nicht ab: Der Block zeigt dann den Hinweis mit Link zu paterbrown.com/termine/, die Sätze mit Terminanzahl und Tourende entfallen, und es wird kein TheaterEvent erzeugt.
 
 ## Abweichungen vom Prototyp
 - Hash-Routen (`#/ueber-uns/`) → echte Pfade mit Schrägstrich am Ende.
