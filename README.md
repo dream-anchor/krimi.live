@@ -27,7 +27,7 @@ npm run dev
 | `BREVO_API_KEY` | – (Secret) | Brevo-API-Schlüssel; ist er gesetzt, erscheint das Newsletter-Formular und `/api/newsletter` trägt per Double-Opt-in ein |
 | `BREVO_LIST_ID` / `BREVO_DOI_TEMPLATE_ID` | `11` / `8` | Brevo-Liste „krimi.live – Newsletter & Warteliste“ und DOI-Vorlage |
 
-Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`. Täglicher Rebuild über einen Deploy Hook (Cron), damit der Feed-Block aktuell bleibt.
+Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`. Täglicher Neubau um 23:05 UTC (0:05 Uhr Winterzeit, 1:05 Uhr Sommerzeit), damit vergangene Termine verschwinden und neue erscheinen: Der Cloudflare-Worker `krimi-live-rebuild` (`cron/rebuild-worker.js`) ruft den Deploy Hook „taeglicher-neubau“ auf. Die Hook-Adresse liegt nur als Secret `DEPLOY_HOOK_URL` im Worker, nicht im Repo.
 
 `design/` enthält den Claude-Design-Export (Prototyp, Projektakte, Design System, Chat) als Referenz.
 

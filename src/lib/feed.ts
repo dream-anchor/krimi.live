@@ -68,7 +68,8 @@ async function load(f: Format): Promise<Feed> {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json();
     const list: any[] = Array.isArray(j) ? j : (j.termine || j.events || []);
-    const now = new Date(), heute = now.toISOString().slice(0, 10);
+    // „Heute“ nach deutscher Zeit: Der nächtliche Neubau läuft kurz nach Mitternacht, in UTC ist dann noch der Vortag.
+    const now = new Date(), heute = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(now);
     const events = list.map(e => norm(e, f)).filter((e): e is Termin => !!e && (e.t === null ? e.startDate >= heute : e.start >= now)).sort((a, b) => +a.start - +b.start);
     if (!events.length) throw new Error('keine künftigen Termine');
     const gen = j.generated ? new Date(j.generated) : null;
