@@ -31,5 +31,6 @@ krimi.live nutzt die bestehende öffentliche API von paterbrown.com:
 `status` „EventCancelled“ markiert eine Absage (bleibt sichtbar, Schema `EventCancelled`), „EventPostponed“ eine Verschiebung.
 
 ## Einbindung
-- Abruf einmal pro Build und Stück, nur künftige Termine, sortiert; täglicher Neubau per Cloudflare-Worker `krimi-live-rebuild` und Deploy Hook (siehe README).
+- Abruf einmal pro Build und Stück, nur künftige Termine, sortiert.
+- Beim Seitenaufruf lädt `functions/_middleware.ts` die Feeds neu (10 Minuten Zwischenspeicher).
 - Fällt ein Feed aus, bricht der Build nicht ab: Hinweis mit Link zur Terminseite, kein TheaterEvent.
